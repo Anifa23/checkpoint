@@ -1,6 +1,6 @@
-name: CI
+ name: checkpoint
 
-# Event: when does this workflow run?
+
 on:
   push:
     branches: [main]
@@ -15,6 +15,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
       - run: npm run lint
 
@@ -26,7 +27,25 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
       - run: npm test
 
-  # TODO (Challenge 1): add a `build` job that needs `test`.
+  build:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Build Docker image
+        run: docker build --tag quote-board:${GITHUB_SHA} .
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quote-board-site
+          path: site/
