@@ -16,7 +16,7 @@ jobs:
         with:
           node-version: 22
       - run: npm ci
-      - run: npm run lintsr
+      - run: npm run lint
 
   test:
     runs-on: ubuntu-latest
